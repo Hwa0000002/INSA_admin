@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="인사 관리">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="robots" content="noindex, nofollow">
+<title>오늘의 인사 · 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+  :root {
+    --bg: #fbf7f1; --card: #ffffff; --ink: #2b2420; --muted: #7a6e66; --line: #e8dfd5;
+    --accent: #d9682b; --accent-ink: #ffffff; --accent-soft: #fde9dc;
+    --danger: #c0392b; --ok: #2e7d32; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1100px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 20px; margin-right: auto; }
+  .brand small { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 6px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { background: none; border: 0; padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; }
+  nav button.on { background: var(--accent-soft); color: var(--accent); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 80px; }
+  h2 { font-size: 22px; margin: 0 0 14px; }
+  h3 { font-size: 18px; margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  label.field { display: block; font-weight: 700; margin: 14px 0 6px; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], select, textarea {
+    font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  textarea { width: 100%; min-height: 140px; resize: vertical; }
+  button.btn { font: inherit; font-weight: 700; border-radius: 10px; padding: 10px 18px; cursor: pointer; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
+  button.btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary:hover { filter: brightness(0.95); }
+  button.danger { color: var(--danger); }
+  button.small { padding: 5px 10px; font-size: 14px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hidden { display: none !important; }
+
+  /* 태그 고르기 */
+  .mode { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mode label { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 700; }
+  .mode label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .mode input { accent-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 15px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .group-title { font-size: 14px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .tag { display: inline-block; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #f1ebe4; color: #5b4f47; margin: 2px 4px 2px 0; }
+  .tag.date { background: #e3f0ff; color: #1d4f91; }
+  .tag.off { background: #eee; color: #999; }
+
+  /* 업로드 */
+  .drop { border: 2px dashed var(--line); border-radius: var(--radius); padding: 28px; text-align: center; cursor: pointer; background: #fffdfa; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 14px; }
+  .thumbs .t { position: relative; }
+  .thumbs img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 10px; display: block; }
+  .thumbs .x { position: absolute; top: 4px; right: 4px; border: 0; background: rgba(0,0,0,.6); color: #fff; border-radius: 999px; width: 26px; height: 26px; cursor: pointer; }
+
+  /* 목록 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .item img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #eee; }
+  .item.inactive img { opacity: .35; }
+  .item .body { padding: 10px 12px; flex: 1; }
+  .item .acts { display: flex; gap: 6px; padding: 0 12px 12px; flex-wrap: wrap; }
+  .plist .p { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .plist .p:last-child { border-bottom: 0; }
+  .plist .text { white-space: pre-line; font-family: "Jua", sans-serif; font-size: 20px; line-height: 1.4; }
+  .plist .p.inactive .text { color: #aaa; text-decoration: line-through; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 14px; color: var(--muted); }
+
+  /* 미리보기 */
+  .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .canvas { position: relative; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; background: #ddd; }
+  .canvas img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .canvas .txt { position: absolute; left: 6%; right: 6%; top: 50%; transform: translateY(-50%); text-align: center; white-space: pre-line;
+    font-family: "Jua", sans-serif; color: #fff; font-size: 22px; line-height: 1.35;
+    text-shadow: -2px -2px 0 #3a2a1a, 2px -2px 0 #3a2a1a, -2px 2px 0 #3a2a1a, 2px 2px 0 #3a2a1a, 0 3px 8px rgba(0,0,0,.4); }
+  .banner { background: var(--accent-soft); color: var(--accent); font-weight: 800; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; }
+
+  /* 로그인 */
+  .center { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .login { width: 100%; max-width: 380px; }
+  .login input { width: 100%; }
+  .login button { width: 100%; margin-top: 18px; padding: 14px; }
+
+  /* 알림 / 대화상자 */
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2b2420; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 700; z-index: 100; max-width: 90vw; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+  #toast.err { background: var(--danger); }
+  dialog { border: 0; border-radius: var(--radius); padding: 22px; width: min(560px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  .progress { height: 10px; background: #f0e8df; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .stat { display: inline-block; margin-right: 18px; }
+  .xl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 16px; align-items: end; }
+  .xl-grid select { width: 100%; }
+  .tbl-wrap { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  .tbl-wrap table td, .tbl-wrap table th { font-size: 15px; }
+  .tbl-wrap td.t { white-space: pre-line; }
+  .warn { background: #fff4e5; color: #8a4b00; padding: 10px 14px; border-radius: 10px; margin-top: 10px; font-size: 15px; }
+  .okbox { background: #eaf6ec; color: #1e5e27; padding: 12px 16px; border-radius: 10px; margin-top: 12px; font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+  #phr-search { flex: 1 1 180px; min-width: 0; }
+  #toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  header { padding-top: env(safe-area-inset-top); }
+
+  /* ---------- 휴대폰 화면 ---------- */
+  .only-mobile { display: none; }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .only-mobile { display: inline; }
+    .only-desktop { display: none; }
+    .bar { padding: 8px 14px 0; gap: 8px; }
+    .brand { font-size: 18px; }
+    nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 2px; margin: 0 -14px; padding: 0 10px 6px; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    nav button { flex: 0 0 auto; padding: 10px 14px; }
+    main { padding: 14px 12px calc(80px + env(safe-area-inset-bottom)); }
+    .card { padding: 16px; border-radius: 12px; margin-bottom: 14px; }
+    h2 { font-size: 20px; }
+    .drop { padding: 22px 14px; }
+    .thumbs { grid-template-columns: repeat(3, 1fr); }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .item .body { padding: 8px; }
+    .item .acts { padding: 0 8px 8px; gap: 4px; }
+    .item .acts .btn { flex: 1 1 auto; padding: 6px 4px; }
+    .plist .p { flex-direction: column; gap: 8px; }
+    .preview-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .canvas .txt { font-size: 12px; text-shadow: -1px -1px 0 #3a2a1a, 1px -1px 0 #3a2a1a, -1px 1px 0 #3a2a1a, 1px 1px 0 #3a2a1a, 0 1px 3px rgba(0,0,0,.4); }
+    .mode label { flex: 1 1 100%; }
+    .chip { padding: 8px 14px; }
+    input[type=date] { min-height: 44px; }
+    #upload-btn, #phrase-add, #ev-save { width: 100%; padding: 14px; }
+    .row > div { flex: 1 1 100%; }
+    .row > div input { width: 100%; }
+    table, thead, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    td { border: 0; padding: 2px 0; }
+    #pv-date { flex: 1; }
+  }
+  .stat b { font-size: 22px; }
+</style>
+</head>
+<body>
+
+<!-- 설정이 비어 있을 때 -->
+<div id="view-config" class="center hidden">
+  <div class="card login">
+    <h2>설정이 필요해요</h2>
+    <p>이 파일(<b>admin/index.html</b>)을 VS Code로 열어 아래쪽
+      <code>SUPABASE_URL</code>, <code>SUPABASE_KEY</code> 값을 넣어주세요.</p>
+    <p class="muted">Supabase 대시보드 → Project Settings → API Keys 에서 복사합니다. (가이드 4단계)</p>
+  </div>
+</div>
+
+<!-- 로그인 -->
+<div id="view-login" class="center hidden">
+  <form id="login-form" class="card login">
+    <h2>오늘의 인사 관리자</h2>
+    <label class="field" for="login-email">이메일</label>
+    <input id="login-email" type="email" autocomplete="username" required>
+    <label class="field" for="login-pw">비밀번호</label>
+    <input id="login-pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">로그인</button>
+    <p id="login-msg" class="muted"></p>
+  </form>
+</div>
+
+<!-- 관리 화면 -->
+<div id="view-app" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="brand">오늘의 인사 <small>관리자</small></div>
+      <nav id="tabs">
+        <button data-tab="images" class="on">그림</button>
+        <button data-tab="phrases">문구</button>
+        <button data-tab="events">명절</button>
+        <button data-tab="preview">날짜별 미리보기</button>
+      </nav>
+      <button id="logout" class="btn small">로그아웃</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== 그림 ===================== -->
+    <section id="tab-images">
+      <div class="card">
+        <h2>그림 올리기</h2>
+        <div id="drop" class="drop" tabindex="0">
+          <b class="only-desktop">여기를 눌러 그림을 고르거나, 그림 파일을 끌어다 놓으세요</b><b class="only-mobile">📷 여기를 눌러 사진첩에서 그림 고르기</b>
+          <div class="muted">여러 장 한 번에 가능 · 자동으로 4:5(1080×1350)로 가운데를 잘라 용량을 줄여 올립니다</div>
+        </div>
+        <input id="file" type="file" accept="image/*,.heic,.heif" multiple hidden>
+        <div id="thumbs" class="thumbs"></div>
+
+        <div id="img-picker" style="margin-top:18px"></div>
+
+        <div class="row" style="margin-top:8px">
+          <button id="upload-btn" class="btn primary" disabled>올리기</button>
+          <span id="upload-msg" class="muted"></span>
+        </div>
+        <div id="upload-progress" class="progress hidden"><div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">올린 그림</h2>
+          <span id="img-count" class="muted"></span>
+          <span class="spacer"></span>
+          <select id="img-filter" aria-label="보기"></select>
+          <button id="cleanup-btn" class="btn small" title="30일 넘게 지난 날짜 전용 그림을 지워 저장 공간을 비웁니다">지난 그림 정리</button>
+        </div>
+        <div id="img-list" class="grid" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 문구 ===================== -->
+    <section id="tab-phrases" class="hidden">
+      <div class="card" id="xl-card">
+        <h2>엑셀로 한꺼번에 올리기</h2>
+        <p class="muted"><b>날짜 칸</b>과 <b>문구 칸</b>이 있는 엑셀(.xlsx) 또는 CSV 파일을 고르세요.
+          가로로(날짜 | 문구1 | 문구2 | 문구3) 또는 세로로(날짜 | 문구, 한 줄에 하나) 정리된 것 모두 됩니다.
+          칸 안의 줄바꿈은 그대로 이미지에 들어가요.</p>
+        <div class="row">
+          <button id="xl-pick" class="btn">📄 엑셀 파일 고르기</button>
+          <span id="xl-name" class="muted"></span>
+        </div>
+        <input id="xl-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+
+        <div id="xl-setup" class="hidden">
+          <div class="xl-grid" style="margin-top:12px">
+            <div><label class="field" for="xl-sheet">시트</label><select id="xl-sheet"></select></div>
+            <div><label class="field" for="xl-datecol">날짜 칸</label><select id="xl-datecol"></select></div>
+            <div id="xl-year-box"><label class="field" for="xl-year">연도가 없는 날짜(예: 12월 1일)는</label><select id="xl-year"></select></div>
+            <div><label class="check" style="margin:14px 0 4px"><input type="checkbox" id="xl-header"> 첫 줄은 제목 줄</label>
+              <label class="check" style="margin:4px 0 10px"><input type="checkbox" id="xl-wrap" checked> 긴 문구 자동 줄바꿈 (권장)</label></div>
+          </div>
+          <label class="field">문구 칸 <span class="muted">(누른 칸만 올라가요)</span></label>
+          <div id="xl-textcols" class="chips"></div>
+          <div id="xl-nodate" class="hidden"><div id="xl-picker"></div></div>
+          <div id="xl-summary"></div>
+          <div class="tbl-wrap"><table><thead><tr><th style="width:150px">날짜</th><th>문구</th></tr></thead><tbody id="xl-preview"></tbody></table></div>
+          <p id="xl-more" class="muted"></p>
+          <button id="xl-upload" class="btn primary" style="margin-top:8px" disabled>올리기</button>
+          <div id="xl-progress" class="progress hidden"><div></div></div>
+        </div>
+        <div id="xl-done" class="hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>문구 추가</h2>
+        <textarea id="phrase-input" placeholder="곱게 물든 단풍처럼&#10;아름다운 하루 되세요&#10;&#10;쌀쌀한 날씨에&#10;감기 조심하세요"></textarea>
+        <p class="muted">줄바꿈은 그대로 이미지에 들어가요. <b>여러 문구는 빈 줄로 구분</b>하면 한 번에 추가됩니다. 한 줄은 12자 안팎이 보기 좋아요.</p>
+        <div id="phrase-picker"></div>
+        <div class="row">
+          <button id="phrase-add" class="btn primary">추가하기</button>
+          <span id="phrase-count" class="muted"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">문구 목록</h2>
+          <span id="phr-total" class="muted"></span>
+          <button id="range-open" class="btn small danger" title="특정 기간의 날짜 전용 문구를 한꺼번에 지웁니다">기간으로 지우기</button>
+          <span class="spacer"></span>
+          <input id="phr-search" type="text" placeholder="문구 검색" aria-label="문구 검색">
+          <select id="phr-filter" aria-label="보기"></select>
+        </div>
+        <div id="phr-list" class="plist" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 명절 ===================== -->
+    <section id="tab-events" class="hidden">
+      <div class="card">
+        <h2 id="ev-form-title">명절·기념일 추가</h2>
+        <p class="muted">음력 명절(설날, 추석, 부처님오신날)은 해마다 날짜가 바뀌니 매년 새로 넣어주세요.
+          같은 영문 이름(예: <b>chuseok</b>)을 쓰면 그 태그가 붙은 그림·문구가 자동으로 연결됩니다.</p>
+        <div class="row">
+          <div><label class="field" for="ev-name">이름 (앱에 보임)</label><input id="ev-name" type="text" placeholder="추석"></div>
+          <div><label class="field" for="ev-id">영문 이름 (태그)</label><input id="ev-id" type="text" placeholder="chuseok"></div>
+          <div><label class="field" for="ev-lead">며칠 전부터 보여줄까요</label><input id="ev-lead" type="number" min="0" max="30" value="5" style="width:110px"></div>
+        </div>
+        <label class="field">날짜</label>
+        <div class="mode">
+          <label><input type="radio" name="ev-kind" value="range" checked> 특정 기간 (음력 명절)</label>
+          <label><input type="radio" name="ev-kind" value="yearly"> 매년 같은 날</label>
+        </div>
+        <div id="ev-range" class="row">
+          <input id="ev-start" type="date" aria-label="시작일"> ~ <input id="ev-end" type="date" aria-label="종료일">
+        </div>
+        <div id="ev-yearly" class="row hidden">
+          <select id="ev-month" aria-label="월"></select><select id="ev-day" aria-label="일"></select>
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button id="ev-save" class="btn primary">저장</button>
+          <button id="ev-cancel" class="btn hidden">취소</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>등록된 명절</h2>
+        <table>
+          <thead><tr><th>이름</th><th>영문 이름</th><th>날짜</th><th>미리 보여주기</th><th></th></tr></thead>
+          <tbody id="ev-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== 미리보기 ===================== -->
+    <section id="tab-preview" class="hidden">
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0">이 날 앱에 이렇게 보여요</h2>
+          <span class="spacer"></span>
+          <button id="pv-prev" class="btn small">◀<span class="only-desktop"> 전날</span></button>
+          <input id="pv-date" type="date" aria-label="날짜">
+          <button id="pv-next" class="btn small"><span class="only-desktop">다음날 </span>▶</button>
+        </div>
+        <p class="muted">앱과 같은 규칙으로 계산합니다 (그날 지정 → 명절 → 요일 → 계절 → 아무 날). 숨긴 항목은 빠집니다.</p>
+        <div id="pv-banner" class="banner hidden"></div>
+        <div id="pv-stats" class="muted"></div>
+      </div>
+      <div class="card">
+        <h3>추천 그림 (첫 화면 3장)</h3>
+        <div id="pv-images" class="preview-grid"></div>
+        <p id="pv-more" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>추천 문구 (꾸미기 화면)</h3>
+        <div id="pv-phrases" class="plist"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 수정 대화상자 -->
+<dialog id="range-dialog">
+  <h2>기간으로 문구 한꺼번에 지우기</h2>
+  <p class="muted">고른 기간의 <b>날짜 전용 문구</b>만 지웁니다. 계절·요일·명절마다 반복되는 문구는 그대로 남아요.</p>
+  <div class="row"><input id="range-from" type="date" aria-label="시작일"> ~ <input id="range-to" type="date" aria-label="종료일"></div>
+  <div id="range-count" class="warn" style="margin-top:14px">기간을 고르세요.</div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px">
+    <button id="range-cancel" class="btn">취소</button>
+    <button id="range-delete" class="btn primary" style="background:var(--danger);border-color:var(--danger)" disabled>지우기</button>
+  </div>
+</dialog>
+
+<dialog id="edit-dialog">
+  <h2 id="edit-title">수정</h2>
+  <textarea id="edit-text" class="hidden"></textarea>
+  <div id="edit-picker"></div>
+  <div class="row" style="justify-content:flex-end">
+    <button id="edit-cancel" class="btn">취소</button>
+    <button id="edit-save" class="btn primary">저장</button>
+  </div>
+</dialog>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/read-excel-file.min.js"></script>
+<script type="module">
+// =============================================================================
+// ★ 여기에 Supabase 정보를 넣으세요 (가이드 4단계) ★
+//   - SUPABASE_URL : Project URL  (https://xxxx.supabase.co)
+//   - SUPABASE_KEY : Publishable key (sb_publishable_...) 또는 예전 anon key
+//   이 키는 공개돼도 괜찮은 키입니다. "secret / service_role" 키는 절대 넣지 마세요.
+// =============================================================================
+const SUPABASE_URL = 'https://ydrvovjgzxneimbsmyjb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_DROughA43Ip__IbjjCgkhw_ABHFmTyW';
+
+// 주소에 실수로 붙은 공백, /rest/v1/ 같은 뒷부분, 대시보드 주소를 자동으로 정리합니다.
+function cleanUrl(raw) {
+  const t = String(raw || '').trim().replace(/[\u200B-\u200D\uFEFF]/g, '');
+  const dash = t.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+  if (dash) return `https://${dash[1]}.supabase.co`;
+  try { return new URL(/^https?:\/\//.test(t) ? t : 'https://' + t).origin; } catch { return t; }
+}
+const API_URL = cleanUrl(SUPABASE_URL);
+const API_KEY = String(SUPABASE_KEY || '').trim().replace(/[\u200B-\u200D\uFEFF\s]/g, '');
+
+const BUCKET = 'greetings';
+const OUT_W = 1080, OUT_H = 1350;        // 앱과 같은 4:5
+const MAX_BYTES = 450 * 1024;            // 이보다 크면 한 번 더 압축
+
+// Supabase 연결 도구 (vendor/supabase.js · @supabase/supabase-js 2.119.0, MIT)
+const { createClient } = window.supabase;
+
+// ---------------------------------------------------------------------------
+// 공통 도우미
+// ---------------------------------------------------------------------------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const koDate = (s) => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WEEK[d.getDay()]})`; };
+
+let toastTimer;
+function toast(msg, isErr = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = isErr ? 'err' : '';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), isErr ? 6000 : 2500);
+}
+
+function friendlyError(e) {
+  const m = (e && (e.message || e.error_description || e.error)) || String(e);
+  if (/row-level security|permission denied|Unauthorized|403/i.test(m))
+    return '권한이 없어요. 이 이메일이 관리자로 등록됐는지 확인해 주세요 (가이드 3단계).';
+  if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않아요.';
+  if (/Failed to fetch|NetworkError|Invalid path|Invalid URL|ENOTFOUND/i.test(m))
+    return `Supabase 주소를 확인해 주세요. 지금 연결한 주소: ${API_URL}  (https://영문자.supabase.co 형태여야 해요)`;
+  if (/Invalid API key|No API key|apikey/i.test(m))
+    return 'Supabase 키를 확인해 주세요. Publishable key(sb_publishable_...)를 끝까지 복사했는지 봐주세요.';
+  if (/duplicate key/i.test(m)) return '같은 이름이 이미 있어요.';
+  return '오류: ' + m;
+}
+
+// ---------------------------------------------------------------------------
+// 태그 정의 (앱과 같은 이름)
+// ---------------------------------------------------------------------------
+const SEASONS = [['spring', '봄 (3~5월)'], ['summer', '여름 (6~8월)'], ['autumn', '가을 (9~11월)'], ['winter', '겨울 (12~2월)']];
+const WEEKDAYS = [['mon', '월'], ['tue', '화'], ['wed', '수'], ['thu', '목'], ['fri', '금'], ['sat', '토'], ['sun', '일']];
+const TAG_LABEL = Object.fromEntries([...SEASONS.map(([k, v]) => [k, v.split(' ')[0]]), ...WEEKDAYS.map(([k, v]) => [k, v + '요일']), ['daily', '아무 날']]);
+const tagLabel = (t) => TAG_LABEL[t] || (state.events.find((e) => e.id === t)?.name ?? t);
+
+// ---------------------------------------------------------------------------
+// 상태
+// ---------------------------------------------------------------------------
+const state = { images: [], phrases: [], events: [], editing: null };
+let sb;
+
+// ---------------------------------------------------------------------------
+// "언제 보여줄까요" 고르기 (그림/문구 공통)
+// ---------------------------------------------------------------------------
+function makePicker(container, initial = { tags: [], dates: [] }) {
+  const id = Math.random().toString(36).slice(2, 8);
+  const sel = new Set(initial.tags);
+  const startMode = initial.dates.length ? 'date' : 'tags';
+  container.innerHTML = `
+    <label class="field">언제 보여줄까요?</label>
+    <div class="mode">
+      <label><input type="radio" name="m-${id}" value="date" ${startMode === 'date' ? 'checked' : ''}> 특정 날짜에만</label>
+      <label><input type="radio" name="m-${id}" value="tags" ${startMode === 'tags' ? 'checked' : ''}> 계절·요일·명절마다 반복</label>
+    </div>
+    <div class="p-date"><input type="date" value="${esc(initial.dates[0] || ymd(addDays(new Date(), 1)))}" aria-label="날짜"></div>
+    <div class="p-tags"></div>`;
+  const tagsBox = $('.p-tags', container);
+  const dateBox = $('.p-date', container);
+
+  function chips(title, list) {
+    return `<div class="group-title">${title}</div><div class="chips">${list.map(([k, v]) =>
+      `<button type="button" class="chip ${sel.has(k) ? 'on' : ''}" data-tag="${esc(k)}">${esc(v)}</button>`).join('')}</div>`;
+  }
+  function renderTags() {
+    tagsBox.innerHTML =
+      chips('계절', SEASONS) + chips('요일', WEEKDAYS) +
+      chips('명절·기념일', state.events.map((e) => [e.id, e.name])) +
+      chips('기타', [['daily', '아무 날이나']]);
+  }
+  tagsBox.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    const t = b.dataset.tag;
+    sel.has(t) ? sel.delete(t) : sel.add(t);
+    b.classList.toggle('on');
+  });
+  function sync() {
+    const mode = $(`input[name=m-${id}]:checked`, container).value;
+    dateBox.classList.toggle('hidden', mode !== 'date');
+    tagsBox.classList.toggle('hidden', mode !== 'tags');
+  }
+  container.addEventListener('change', (e) => { if (e.target.name === `m-${id}`) sync(); });
+  renderTags(); sync();
+
+  return {
+    refresh: renderTags,
+    /** {tags, dates} 또는 잘못됐으면 오류 문자열 */
+    value() {
+      const mode = $(`input[name=m-${id}]:checked`, container).value;
+      if (mode === 'date') {
+        const d = $('input[type=date]', dateBox).value;
+        if (!d) return '날짜를 골라주세요.';
+        return { tags: [], dates: [d] };
+      }
+      if (!sel.size) return '계절·요일·명절 중 하나 이상 골라주세요.';
+      return { tags: [...sel], dates: [] };
+    },
+  };
+}
+
+function whenBadges(item) {
+  const parts = [];
+  for (const d of item.dates || []) parts.push(`<span class="tag date">${esc(koDate(d))}</span>`);
+  for (const t of item.tags || []) parts.push(`<span class="tag">${esc(tagLabel(t))}</span>`);
+  if (!item.active) parts.push('<span class="tag off">숨김</span>');
+  return parts.join('');
+}
+
+// ---------------------------------------------------------------------------
+// 데이터 불러오기
+// ---------------------------------------------------------------------------
+async function fetchAll(table, order = 'created_at') {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from(table).select('*').order(order, { ascending: false }).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+
+async function loadAll() {
+  try {
+    const [images, phrases, events] = await Promise.all([fetchAll('images'), fetchAll('phrases'), fetchAll('events', 'id')]);
+    Object.assign(state, { images, phrases, events });
+    pickers.forEach((p) => p.refresh());
+    xlPicker?.refresh();
+    renderImages(); renderPhrases(); renderEvents(); renderPreview();
+  } catch (e) { toast(friendlyError(e), true); }
+}
+
+// ---------------------------------------------------------------------------
+// 보기 필터 (그림/문구 목록)
+// ---------------------------------------------------------------------------
+function fillFilter(select) {
+  const cur = select.value;
+  const opts = [['all', '전체'], ['dated', '날짜 지정'], ['upcoming', '오늘 이후 날짜'],
+    ...SEASONS.map(([k, v]) => [k, v.split(' ')[0]]), ...WEEKDAYS.map(([k, v]) => [k, v + '요일']),
+    ...state.events.map((e) => [e.id, e.name]), ['daily', '아무 날'], ['hidden', '숨긴 것']];
+  select.innerHTML = opts.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  select.value = opts.some(([k]) => k === cur) ? cur : 'all';
+}
+function applyFilter(list, f) {
+  const today = ymd(new Date());
+  switch (f) {
+    case 'all': return list;
+    case 'dated': return list.filter((x) => x.dates.length);
+    case 'upcoming': return list.filter((x) => x.dates.some((d) => d >= today))
+      .sort((a, b) => (a.dates[0] < b.dates[0] ? -1 : 1));
+    case 'hidden': return list.filter((x) => !x.active);
+    default: return list.filter((x) => x.tags.includes(f));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 그림
+// ---------------------------------------------------------------------------
+let pending = []; // { file, blob, url }
+
+/** 그림 파일 열기. createImageBitmap 이 못 여는 형식(일부 HEIC 등)은 <img> 로 한 번 더 시도 */
+async function decode(file) {
+  try { return await createImageBitmap(file); } catch (_) {}
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function toJpeg(file) {
+  const bmp = await decode(file);
+  const target = OUT_W / OUT_H;
+  const W = bmp.naturalWidth || bmp.width, H = bmp.naturalHeight || bmp.height;
+  let sw = W, sh = H;
+  if (sw / sh > target) sw = Math.round(sh * target); else sh = Math.round(sw / target);
+  const sx = Math.round((W - sw) / 2), sy = Math.round((H - sh) / 2);
+  const canvas = document.createElement('canvas');
+  canvas.width = OUT_W; canvas.height = OUT_H;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H);
+  bmp.close?.();
+  const enc = (q) => new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
+  let blob = await enc(0.85);
+  if (blob.size > MAX_BYTES) blob = await enc(0.75);
+  return blob;
+}
+
+async function addFiles(files) {
+  const list = [...files].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+  if (!list.length) return;
+  $('#upload-msg').textContent = '그림 준비 중…';
+  for (const file of list) {
+    try {
+      const blob = await toJpeg(file);
+      pending.push({ file, blob, url: URL.createObjectURL(blob) });
+    } catch (e) {
+      toast(`"${file.name}" 은(는) 열 수 없는 그림이에요.`, true);
+    }
+  }
+  renderPending();
+}
+
+function renderPending() {
+  $('#thumbs').innerHTML = pending.map((p, i) =>
+    `<div class="t"><img src="${p.url}" alt=""><button class="x" data-i="${i}" aria-label="빼기">✕</button></div>`).join('');
+  const total = pending.reduce((s, p) => s + p.blob.size, 0);
+  $('#upload-btn').disabled = !pending.length;
+  $('#upload-btn').textContent = pending.length ? `${pending.length}장 올리기` : '올리기';
+  $('#upload-msg').textContent = pending.length ? `총 ${(total / 1024 / 1024).toFixed(1)}MB` : '';
+}
+
+$('#thumbs').addEventListener('click', (e) => {
+  const b = e.target.closest('.x'); if (!b) return;
+  const [p] = pending.splice(Number(b.dataset.i), 1);
+  URL.revokeObjectURL(p.url);
+  renderPending();
+});
+
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#file').click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') $('#file').click(); });
+$('#file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+
+$('#upload-btn').addEventListener('click', async () => {
+  const when = imgPicker.value();
+  if (typeof when === 'string') return toast(when, true);
+  const btn = $('#upload-btn'); btn.disabled = true;
+  const bar = $('#upload-progress'); bar.classList.remove('hidden');
+  let done = 0, failed = 0;
+  const items = [...pending];
+  for (const p of items) {
+    try {
+      const now = new Date();
+      const path = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${crypto.randomUUID()}.jpg`;
+      const up = await sb.storage.from(BUCKET).upload(path, p.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
+      if (up.error) throw up.error;
+      const src = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      const { error } = await sb.from('images').insert({ src, storage_path: path, tags: when.tags, dates: when.dates });
+      if (error) { await sb.storage.from(BUCKET).remove([path]); throw error; }
+      pending.splice(pending.indexOf(p), 1);
+      URL.revokeObjectURL(p.url);
+    } catch (e) {
+      failed++; console.error(e);
+      if (failed === 1) toast(friendlyError(e), true);
+    }
+    done++;
+    $('div', bar).style.width = `${Math.round((done / items.length) * 100)}%`;
+  }
+  setTimeout(() => { bar.classList.add('hidden'); $('div', bar).style.width = '0'; }, 800);
+  renderPending();
+  if (!failed) toast(`${items.length}장 올렸어요 👍`);
+  await loadAll();
+});
+
+function renderImages() {
+  fillFilter($('#img-filter'));
+  const list = applyFilter(state.images, $('#img-filter').value);
+  $('#img-count').textContent = `${list.length}장 / 전체 ${state.images.length}장`;
+  $('#img-list').innerHTML = list.length ? list.map((x) => `
+    <div class="item ${x.active ? '' : 'inactive'}" data-id="${esc(x.id)}">
+      <img src="${esc(x.src)}" alt="" loading="lazy">
+      <div class="body">${whenBadges(x)}</div>
+      <div class="acts">
+        <button class="btn small" data-act="edit">언제?</button>
+        <button class="btn small" data-act="toggle">${x.active ? '숨기기' : '보이기'}</button>
+        <button class="btn small danger" data-act="delete">삭제</button>
+      </div>
+    </div>`).join('') : '<p class="muted">아직 그림이 없어요.</p>';
+}
+$('#img-filter').addEventListener('change', renderImages);
+
+$('#img-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const item = state.images.find((x) => x.id === b.closest('.item').dataset.id);
+  if (b.dataset.act === 'edit') return openEdit('images', item);
+  if (b.dataset.act === 'toggle') return update('images', item.id, { active: !item.active });
+  if (b.dataset.act === 'delete') {
+    if (!confirm('이 그림을 지울까요? 되돌릴 수 없어요.')) return;
+    await deleteImages([item]);
+  }
+});
+
+async function deleteImages(items) {
+  try {
+    const paths = items.map((x) => x.storage_path).filter(Boolean);
+    const { error } = await sb.from('images').delete().in('id', items.map((x) => x.id));
+    if (error) throw error;
+    for (let i = 0; i < paths.length; i += 100) {
+      const r = await sb.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+      if (r.error) console.warn(r.error);
+    }
+    toast(`${items.length}장 지웠어요`);
+    await loadAll();
+  } catch (e) { toast(friendlyError(e), true); }
+}
+
+$('#cleanup-btn').addEventListener('click', async () => {
+  const limit = ymd(addDays(new Date(), -30));
+  const old = state.images.filter((x) => x.dates.length && x.dates.every((d) => d < limit));
+  if (!old.length) return toast('정리할 지난 그림이 없어요.');
+  if (!confirm(`30일 넘게 지난 날짜 전용 그림 ${old.length}장을 지울까요?\n(계절·요일·명절 그림은 그대로 둡니다)`)) return;
+  await deleteImages(old);
+});
+
+// ---------------------------------------------------------------------------
+// 문구
+// ---------------------------------------------------------------------------
+function splitPhrases(raw) {
+  return raw.replace(/\r/g, '').split(/\n\s*\n/).map((s) => s.split('\n').map((l) => l.trim()).join('\n').trim()).filter(Boolean);
+}
+$('#phrase-input').addEventListener('input', () => {
+  const n = splitPhrases($('#phrase-input').value).length;
+  $('#phrase-count').textContent = n > 1 ? `${n}개 문구` : '';
+});
+$('#phrase-add').addEventListener('click', async () => {
+  const texts = splitPhrases($('#phrase-input').value);
+  if (!texts.length) return toast('문구를 입력해 주세요.', true);
+  const when = phrasePicker.value();
+  if (typeof when === 'string') return toast(when, true);
+  const { error } = await sb.from('phrases').insert(texts.map((text) => ({ text, ...when })));
+  if (error) return toast(friendlyError(error), true);
+  $('#phrase-input').value = ''; $('#phrase-count').textContent = '';
+  toast(`${texts.length}개 추가했어요 👍`);
+  await loadAll();
+});
+
+const PHR_PAGE = 200;
+let phrShown = PHR_PAGE;
+function renderPhrases() {
+  fillFilter($('#phr-filter'));
+  const q = $('#phr-search').value.trim().replace(/\s+/g, '');
+  let list = applyFilter(state.phrases, $('#phr-filter').value);
+  if (q) list = list.filter((x) => x.text.replace(/\s+/g, '').includes(q) || x.dates.some((d) => d.includes(q)));
+  $('#phr-total').textContent = `${list.length}개 / 전체 ${state.phrases.length}개`;
+  const all = list;
+  list = list.slice(0, phrShown);
+  $('#phr-list').innerHTML = (list.length ? list.map((x) => `
+    <div class="p ${x.active ? '' : 'inactive'}" data-id="${esc(x.id)}">
+      <div style="flex:1"><div class="text">${esc(x.text)}</div><div style="margin-top:6px">${whenBadges(x)}</div></div>
+      <div class="row" style="gap:6px">
+        <button class="btn small" data-act="edit">수정</button>
+        <button class="btn small" data-act="toggle">${x.active ? '숨기기' : '보이기'}</button>
+        <button class="btn small danger" data-act="delete">삭제</button>
+      </div>
+    </div>`).join('') : '<p class="muted">아직 문구가 없어요.</p>') +
+    (all.length > list.length ? `<div style="text-align:center;padding:14px"><button class="btn" id="phr-more">더 보기 (${all.length - list.length}개 남음)</button></div>` : '');
+}
+$('#phr-filter').addEventListener('change', () => { phrShown = PHR_PAGE; renderPhrases(); });
+$('#phr-search').addEventListener('input', () => { phrShown = PHR_PAGE; renderPhrases(); });
+$('#phr-list').addEventListener('click', (e) => { if (e.target.id === 'phr-more') { phrShown += PHR_PAGE; renderPhrases(); } });
+
+$('#phr-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const item = state.phrases.find((x) => x.id === b.closest('.p').dataset.id);
+  if (b.dataset.act === 'edit') return openEdit('phrases', item);
+  if (b.dataset.act === 'toggle') return update('phrases', item.id, { active: !item.active });
+  if (b.dataset.act === 'delete') {
+    if (!confirm('이 문구를 지울까요?')) return;
+    const { error } = await sb.from('phrases').delete().eq('id', item.id);
+    if (error) return toast(friendlyError(error), true);
+    toast('지웠어요'); await loadAll();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 엑셀(.xlsx) / CSV 로 문구 한꺼번에 올리기
+// ---------------------------------------------------------------------------
+const xl = { sheets: [], rows: [], items: [], ids: [] };
+const colName = (i) => { let n = '', k = i + 1; while (k) { k--; n = String.fromCharCode(65 + (k % 26)) + n; k = Math.floor(k / 26); } return n; };
+const validYmd = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; };
+const utcYmd = (t) => `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+
+/** 셀 값을 'YYYY-MM-DD' 로. 연도가 없으면 { md:'MM-DD' }. 날짜가 아니면 null */
+function parseDateCell(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date && !isNaN(v)) return utcYmd(v);
+  if (typeof v === 'number') {
+    if (v > 20000 && v < 80000) return utcYmd(new Date(Date.UTC(1899, 11, 30) + Math.floor(v) * 86400000));
+    return null;
+  }
+  const s = String(v).trim().replace(/\s+/g, ' ');
+  let m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?/);
+  if (m) { const [y, mo, d] = [+m[1], +m[2], +m[3]]; return validYmd(y, mo, d) ? `${y}-${pad(mo)}-${pad(d)}` : null; }
+  m = s.match(/^(\d{2})[-./](\d{1,2})[-./](\d{1,2})(?!\d)/);
+  if (m) { const [y, mo, d] = [2000 + +m[1], +m[2], +m[3]]; return validYmd(y, mo, d) ? `${y}-${pad(mo)}-${pad(d)}` : null; }
+  m = s.match(/^(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?(?:\s*\(.\))?\s*$/);
+  if (m) { const [mo, d] = [+m[1], +m[2]]; return validYmd(2028, mo, d) ? { md: `${pad(mo)}-${pad(d)}` } : null; }
+  return null;
+}
+function resolveMd(md, yearSel) {
+  if (yearSel !== 'auto') { const y = +yearSel; const [mo, d] = md.split('-').map(Number); return validYmd(y, mo, d) ? `${y}-${md}` : null; }
+  const now = new Date(); const y = now.getFullYear(); const today = ymd(addDays(now, -7));
+  const [mo, d] = md.split('-').map(Number);
+  for (const yy of [y, y + 1]) { const s = `${yy}-${md}`; if (validYmd(yy, mo, d) && s >= today) return s; }
+  return null;
+}
+/** 이미지에서 글씨가 작아지지 않게 한 줄을 MAX자 안팎으로 나눔 (쉼표·띄어쓰기 기준) */
+const WRAP_MAX = 13;
+function smartWrap(text) {
+  return text.split('\n').map((line) => wrapLine(line.trim())).join('\n');
+}
+function wrapLine(line) {
+  const len = (t) => [...t].length;
+  if (len(line) <= WRAP_MAX) return line;
+  const spaces = [];
+  for (let i = 0; i < line.length; i++) if (line[i] === ' ') spaces.push(i);
+  if (!spaces.length) return line; // 띄어쓰기 없으면 그대로
+  const cands = spaces.map((i) => {
+    const a = line.slice(0, i).trim(), b = line.slice(i + 1).trim();
+    const punct = /[,，.!?…~]$/.test(a);
+    return { a, b, worst: Math.max(len(a), len(b)), punct };
+  });
+  // 쉼표·마침표 뒤에서 나눴을 때 두 줄 모두 짧으면 그곳이 가장 자연스러움
+  const nice = cands.filter((c) => c.punct && len(c.a) <= WRAP_MAX && len(c.b) <= WRAP_MAX)
+    .sort((x, y) => x.worst - y.worst)[0];
+  const best = nice || cands.sort((x, y) => x.worst - y.worst)[0];
+  return [best.a, best.b].map((t) => (len(t) > WRAP_MAX ? wrapLine(t) : t)).join('\n');
+}
+
+const cellText = (v) => {
+  if (v == null) return '';
+  if (v instanceof Date) return utcYmd(v);
+  return String(v).replace(/\r/g, '').split('\n').map((l) => l.trim()).join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+};
+
+/** CSV (엑셀에서 저장한 한글 CSV 는 EUC-KR 인 경우가 많아 둘 다 시도) */
+async function readCsv(file) {
+  const buf = await file.arrayBuffer();
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('euc-kr').decode(buf); }
+  text = text.replace(/^﻿/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return [{ sheet: 'CSV', data: rows }];
+}
+
+$('#xl-pick').addEventListener('click', () => $('#xl-file').click());
+$('#xl-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  $('#xl-name').textContent = `${file.name} 읽는 중…`;
+  $('#xl-done').classList.add('hidden');
+  try {
+    if (/\.xls$/i.test(file.name)) throw new Error('old-xls');
+    xl.sheets = /\.csv$/i.test(file.name) ? await readCsv(file) : await window.readXlsxFile(file);
+    xl.sheets = xl.sheets.filter((s) => s.data && s.data.length);
+    if (!xl.sheets.length) throw new Error('empty');
+  } catch (err) {
+    console.error(err);
+    $('#xl-name').textContent = '';
+    $('#xl-setup').classList.add('hidden');
+    return toast(String(err.message) === 'old-xls'
+      ? '예전 엑셀 형식(.xls)이에요. 엑셀에서 [다른 이름으로 저장 → .xlsx]로 바꿔서 올려주세요.'
+      : '파일을 읽지 못했어요. 엑셀(.xlsx) 또는 CSV 파일인지 확인해 주세요.', true);
+  }
+  $('#xl-name').textContent = file.name;
+  $('#xl-sheet').innerHTML = xl.sheets.map((s, i) => `<option value="${i}">${esc(s.sheet)} (${s.data.length}줄)</option>`).join('');
+  const best = xl.sheets.reduce((b, s, i) => (s.data.length > xl.sheets[b].data.length ? i : b), 0);
+  $('#xl-sheet').value = String(best);
+  setupSheet();
+  $('#xl-setup').classList.remove('hidden');
+});
+$('#xl-sheet').addEventListener('change', setupSheet);
+
+function setupSheet() {
+  const raw = xl.sheets[+$('#xl-sheet').value].data;
+  const width = Math.max(...raw.map((r) => r.length), 1);
+  xl.rows = raw.map((r) => Array.from({ length: width }, (_, i) => (r[i] === undefined ? null : r[i])));
+  // 날짜 칸 자동 찾기
+  const stats = Array.from({ length: width }, (_, c) => {
+    let date = 0, text = 0, filled = 0, len = 0; const uniq = new Set();
+    xl.rows.slice(1).forEach((r) => {
+      const v = r[c]; if (v == null || v === '') return; filled++;
+      if (parseDateCell(v)) date++; else if (typeof v === 'string') { text++; len += v.trim().length; uniq.add(v.trim()); }
+    });
+    return { c, date, text, filled, avgLen: text ? len / text : 0, uniqRatio: text ? uniq.size / text : 0 };
+  });
+  const dateCol = stats.filter((s) => s.filled && s.date / s.filled >= 0.6).sort((a, b) => b.date - a.date)[0];
+  const head = xl.rows[0] || [];
+  const headerLike = dateCol ? !parseDateCell(head[dateCol.c]) : head.every((v) => typeof v === 'string' && v.length <= 12);
+  $('#xl-header').checked = headerLike;
+  const label = (i) => `${colName(i)}열${headerLike && head[i] ? ' · ' + String(head[i]).slice(0, 12) : ''}`;
+  $('#xl-datecol').innerHTML = `<option value="-1">날짜 칸 없음 (아래에서 직접 정하기)</option>` +
+    Array.from({ length: width }, (_, i) => `<option value="${i}">${esc(label(i))}</option>`).join('');
+  $('#xl-datecol').value = dateCol ? String(dateCol.c) : '-1';
+  // 문구 칸: 글자가 충분히 길고(평균 6자 이상) 서로 다른 내용이 많은 칸만.
+  // 요일·계절·명절 이름 같은 분류 칸은 자동으로 빼고, 필요하면 직접 누르면 됨.
+  const CATEGORY_HEAD = /요일|계절|구분|분류|태그|명절|절기|기념일|비고|메모|번호|순번|^no\.?$|day|season|tag/i;
+  const textCols = stats.filter((s) => s.c !== (dateCol ? dateCol.c : -1) && s.text > 0 && s.text >= s.date &&
+    s.avgLen >= 6 && s.uniqRatio >= 0.3 && !(headerLike && CATEGORY_HEAD.test(String(head[s.c] ?? '').trim()) && s.avgLen < 10)).map((s) => s.c);
+  xl.textCols = new Set(textCols);
+  xl.width = width; xl.label = label;
+  renderTextCols();
+  const y = new Date().getFullYear();
+  $('#xl-year').innerHTML = `<option value="auto">다가오는 날짜로 (자동)</option>` +
+    [y, y + 1, y + 2].map((v) => `<option value="${v}">${v}년</option>`).join('');
+  analyze();
+}
+function renderTextCols() {
+  const dc = +$('#xl-datecol').value;
+  $('#xl-textcols').innerHTML = Array.from({ length: xl.width }, (_, i) => i).filter((i) => i !== dc).map((i) =>
+    `<button type="button" class="chip ${xl.textCols.has(i) ? 'on' : ''}" data-col="${i}">${esc(xl.label(i))}</button>`).join('');
+}
+$('#xl-textcols').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = +b.dataset.col; xl.textCols.has(c) ? xl.textCols.delete(c) : xl.textCols.add(c);
+  b.classList.toggle('on'); analyze();
+});
+$('#xl-datecol').addEventListener('change', () => { xl.textCols.delete(+$('#xl-datecol').value); renderTextCols(); analyze(); });
+$('#xl-header').addEventListener('change', analyze);
+$('#xl-wrap').addEventListener('change', analyze);
+$('#xl-year').addEventListener('change', analyze);
+let xlPicker = null;
+$('#xl-nodate').addEventListener('click', () => setTimeout(analyze, 0));
+$('#xl-nodate').addEventListener('change', analyze);
+
+function analyze() {
+  const dc = +$('#xl-datecol').value;
+  const year = $('#xl-year').value;
+  $('#xl-nodate').classList.toggle('hidden', dc !== -1);
+  if (dc === -1 && !xlPicker) xlPicker = makePicker($('#xl-picker'));
+  const rows = xl.rows.slice($('#xl-header').checked ? 1 : 0);
+  const startRow = $('#xl-header').checked ? 2 : 1;
+  const items = []; const bad = []; let carried = 0, hasMd = false, last = null;
+  const wrap = $('#xl-wrap').checked;
+  const cols = [...xl.textCols].sort((a, b) => a - b);
+  rows.forEach((r, idx) => {
+    const texts = cols.map((c) => cellText(r[c])).filter(Boolean).map((t) => (wrap ? smartWrap(t) : t));
+    if (dc === -1) { texts.forEach((text) => items.push({ text, date: null, row: idx + startRow })); return; }
+    const raw = r[dc];
+    let d = null;
+    if (raw == null || raw === '') {
+      if (!texts.length) return;
+      if (last) { d = last; carried++; } else { bad.push(idx + startRow); return; }
+    } else {
+      const p = parseDateCell(raw);
+      if (p && typeof p === 'object') { hasMd = true; d = resolveMd(p.md, year); } else d = p;
+      if (!d) { if (texts.length) bad.push(idx + startRow); return; }
+      last = d;
+    }
+    texts.forEach((text) => items.push({ text, date: d, row: idx + startRow }));
+  });
+  $('#xl-year-box').classList.toggle('hidden', !hasMd || dc === -1);
+
+  // 중복 건너뛰기 (파일 안 + 이미 올린 것)
+  const key = (t, d) => `${d || ''}|${t.replace(/\s+/g, '')}`;
+  const existing = new Set();
+  state.phrases.forEach((p) => (p.dates.length ? p.dates : ['']).forEach((d) => existing.add(key(p.text, d))));
+  const seen = new Set(); let dupFile = 0, dupDb = 0;
+  xl.items = items.filter((it) => {
+    const k = key(it.text, it.date);
+    if (existing.has(k)) { dupDb++; return false; }
+    if (seen.has(k)) { dupFile++; return false; }
+    seen.add(k); return true;
+  });
+
+  const dates = [...new Set(xl.items.map((i) => i.date).filter(Boolean))].sort();
+  const today = ymd(new Date());
+  const past = xl.items.filter((i) => i.date && i.date < today).length;
+  const perDay = {};
+  xl.items.forEach((i) => { if (i.date) perDay[i.date] = (perDay[i.date] || 0) + 1; });
+  const dist = {}; Object.values(perDay).forEach((n) => (dist[n] = (dist[n] || 0) + 1));
+  const long = xl.items.filter((i) => i.text.split('\n').some((l) => l.length > 16)).length;
+  const wrapped = wrap ? xl.items.filter((i) => i.text.includes('\n')).length : 0;
+
+  let html = `<div class="okbox">올릴 문구 ${xl.items.length.toLocaleString()}개` +
+    (dates.length ? ` · ${dates.length}일 (${esc(koDate(dates[0]))} ~ ${esc(koDate(dates[dates.length - 1]))})` : '') + `</div>`;
+  if (wrapped) html += `<p class="muted" style="margin:8px 0 0">✂️ 긴 문구 ${wrapped.toLocaleString()}개를 보기 좋게 두 줄로 나눴어요. 아래 미리보기에서 확인하세요.</p>`;
+  if (dates.length) html += `<p class="muted" style="margin:8px 0 0">하루 문구 수: ${Object.entries(dist).sort((a, b) => b[0] - a[0]).map(([n, c]) => `${n}개인 날 ${c}일`).join(', ')}</p>`;
+  const warns = [];
+  if (dupDb) warns.push(`이미 올라가 있는 문구 ${dupDb.toLocaleString()}개는 건너뜁니다.`);
+  if (dupFile) warns.push(`파일 안에서 똑같이 겹치는 문구 ${dupFile.toLocaleString()}개는 한 번만 올립니다.`);
+  if (carried) warns.push(`날짜 칸이 빈 ${carried}줄은 바로 위 날짜로 넣었어요 (병합된 칸).`);
+  if (past) warns.push(`이미 지난 날짜의 문구가 ${past}개 있어요. 앱에는 나오지 않아요.`);
+  if (long) warns.push(`한 줄이 16자보다 긴 문구가 ${long.toLocaleString()}개 있어요. 이미지에서 글씨가 작아질 수 있어요.` + (wrap ? '' : ' [긴 문구 자동 줄바꿈]을 켜 보세요.'));
+  if (bad.length) warns.push(`날짜를 읽지 못한 ${bad.length}줄은 빠집니다: ${bad.slice(0, 8).join(', ')}번째 줄${bad.length > 8 ? ' …' : ''}`);
+  if (!cols.length) warns.push('문구 칸을 하나 이상 눌러 선택해 주세요.');
+  html += warns.map((w) => `<div class="warn">${esc(w)}</div>`).join('');
+  $('#xl-summary').innerHTML = html;
+
+  $('#xl-preview').innerHTML = xl.items.slice(0, 30).map((i) =>
+    `<tr><td>${i.date ? esc(koDate(i.date)) + `<div class="muted" style="font-size:13px">${esc(i.date)}</div>` : '<span class="muted">아래 설정대로</span>'}</td><td class="t">${esc(i.text)}</td></tr>`).join('') ||
+    '<tr><td colspan="2" class="muted">올릴 문구가 없어요.</td></tr>';
+  $('#xl-more').textContent = xl.items.length > 30 ? `… 외 ${(xl.items.length - 30).toLocaleString()}개` : '';
+  $('#xl-upload').disabled = !xl.items.length;
+  $('#xl-upload').textContent = `${xl.items.length.toLocaleString()}개 올리기`;
+}
+
+$('#xl-upload').addEventListener('click', async () => {
+  const dc = +$('#xl-datecol').value;
+  let when = null;
+  if (dc === -1) { when = xlPicker.value(); if (typeof when === 'string') return toast(when, true); }
+  const rows = xl.items.map((i) => (i.date ? { text: i.text, tags: [], dates: [i.date] } : { text: i.text, ...when }));
+  if (!rows.length) return;
+  if (!confirm(`문구 ${rows.length.toLocaleString()}개를 올릴까요?`)) return;
+  const btn = $('#xl-upload'); btn.disabled = true;
+  const bar = $('#xl-progress'); bar.classList.remove('hidden');
+  const ids = []; let error = null;
+  for (let i = 0; i < rows.length; i += 200) {
+    const { data, error: err } = await sb.from('phrases').insert(rows.slice(i, i + 200)).select('id');
+    if (err) { error = err; break; }
+    ids.push(...data.map((d) => d.id));
+    $('div', bar).style.width = `${Math.round((ids.length / rows.length) * 100)}%`;
+  }
+  xl.ids = ids;
+  setTimeout(() => { bar.classList.add('hidden'); $('div', bar).style.width = '0'; }, 800);
+  $('#xl-setup').classList.add('hidden'); $('#xl-name').textContent = '';
+  const done = $('#xl-done'); done.classList.remove('hidden');
+  done.innerHTML = `<div class="${error ? 'warn' : 'okbox'}">${error
+      ? `${ids.length.toLocaleString()}개까지 올리고 멈췄어요. ${esc(friendlyError(error))}`
+      : `문구 ${ids.length.toLocaleString()}개를 올렸어요 👍  [날짜별 미리보기]에서 확인해 보세요.`}</div>` +
+    (ids.length ? `<div class="row" style="margin-top:10px"><span class="muted">잘못 올렸다면</span><button id="xl-undo" class="btn small danger">방금 올린 ${ids.length.toLocaleString()}개 되돌리기</button></div>` : '');
+  await loadAll();
+});
+$('#xl-done').addEventListener('click', async (e) => {
+  if (e.target.id !== 'xl-undo') return;
+  if (!confirm(`방금 올린 문구 ${xl.ids.length.toLocaleString()}개를 모두 지울까요?`)) return;
+  e.target.disabled = true;
+  for (let i = 0; i < xl.ids.length; i += 200) {
+    const { error } = await sb.from('phrases').delete().in('id', xl.ids.slice(i, i + 200));
+    if (error) { toast(friendlyError(error), true); e.target.disabled = false; return; }
+  }
+  toast(`${xl.ids.length.toLocaleString()}개를 지웠어요`);
+  xl.ids = [];
+  $('#xl-done').classList.add('hidden');
+  await loadAll();
+});
+
+// ---------------------------------------------------------------------------
+// 기간으로 문구 한꺼번에 지우기
+// ---------------------------------------------------------------------------
+function rangeTargets() {
+  const f = $('#range-from').value, t = $('#range-to').value;
+  if (!f || !t || t < f) return null;
+  return state.phrases.filter((p) => p.dates.length && p.dates.every((d) => d >= f && d <= t));
+}
+function updateRangeCount() {
+  const list = rangeTargets();
+  $('#range-delete').disabled = !list || !list.length;
+  $('#range-count').textContent = !list ? '시작일과 종료일을 골라주세요.'
+    : list.length ? `이 기간의 날짜 전용 문구 ${list.length.toLocaleString()}개를 지웁니다. 되돌릴 수 없어요.` : '이 기간에는 지울 문구가 없어요.';
+}
+$('#range-open').addEventListener('click', () => {
+  const dated = state.phrases.flatMap((p) => p.dates).sort();
+  $('#range-from').value = dated[0] || ''; $('#range-to').value = dated[dated.length - 1] || '';
+  updateRangeCount(); $('#range-dialog').showModal();
+});
+$('#range-from').addEventListener('change', updateRangeCount);
+$('#range-to').addEventListener('change', updateRangeCount);
+$('#range-cancel').addEventListener('click', () => $('#range-dialog').close());
+$('#range-delete').addEventListener('click', async () => {
+  const list = rangeTargets(); if (!list || !list.length) return;
+  if (!confirm(`정말 문구 ${list.length.toLocaleString()}개를 지울까요?`)) return;
+  $('#range-delete').disabled = true;
+  const ids = list.map((p) => p.id);
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await sb.from('phrases').delete().in('id', ids.slice(i, i + 200));
+    if (error) { toast(friendlyError(error), true); break; }
+  }
+  $('#range-dialog').close();
+  toast(`${ids.length.toLocaleString()}개를 지웠어요`);
+  await loadAll();
+});
+
+// ---------------------------------------------------------------------------
+// 수정 대화상자 (그림: 언제 보여줄지 / 문구: 글 + 언제)
+// ---------------------------------------------------------------------------
+let editPicker;
+function openEdit(table, item) {
+  state.editing = { table, item };
+  $('#edit-title').textContent = table === 'images' ? '언제 보여줄까요?' : '문구 수정';
+  $('#edit-text').classList.toggle('hidden', table !== 'phrases');
+  $('#edit-text').value = item.text || '';
+  editPicker = makePicker($('#edit-picker'), item);
+  $('#edit-dialog').showModal();
+}
+$('#edit-cancel').addEventListener('click', () => $('#edit-dialog').close());
+$('#edit-save').addEventListener('click', async () => {
+  const { table, item } = state.editing;
+  const when = editPicker.value();
+  if (typeof when === 'string') return toast(when, true);
+  const patch = { ...when };
+  if (table === 'phrases') {
+    const t = $('#edit-text').value.split('\n').map((l) => l.trim()).join('\n').trim();
+    if (!t) return toast('문구가 비어 있어요.', true);
+    patch.text = t;
+  }
+  $('#edit-dialog').close();
+  await update(table, item.id, patch);
+});
+
+async function update(table, id, patch) {
+  const { error } = await sb.from(table).update(patch).eq('id', id);
+  if (error) return toast(friendlyError(error), true);
+  toast('저장했어요'); await loadAll();
+}
+
+// ---------------------------------------------------------------------------
+// 명절
+// ---------------------------------------------------------------------------
+$('#ev-month').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${pad(i + 1)}">${i + 1}월</option>`).join('');
+$('#ev-day').innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${pad(i + 1)}">${i + 1}일</option>`).join('');
+document.querySelectorAll('input[name=ev-kind]').forEach((r) => r.addEventListener('change', syncEvKind));
+function syncEvKind() {
+  const k = $('input[name=ev-kind]:checked').value;
+  $('#ev-range').classList.toggle('hidden', k !== 'range');
+  $('#ev-yearly').classList.toggle('hidden', k !== 'yearly');
+}
+let editingEventId = null;
+function resetEventForm() {
+  editingEventId = null;
+  $('#ev-form-title').textContent = '명절·기념일 추가';
+  $('#ev-id').disabled = false;
+  ['#ev-name', '#ev-id', '#ev-start', '#ev-end'].forEach((s) => ($(s).value = ''));
+  $('#ev-lead').value = 5;
+  $('input[name=ev-kind][value=range]').checked = true; syncEvKind();
+  $('#ev-cancel').classList.add('hidden');
+}
+$('#ev-cancel').addEventListener('click', resetEventForm);
+$('#ev-save').addEventListener('click', async () => {
+  const name = $('#ev-name').value.trim();
+  const id = $('#ev-id').value.trim().toLowerCase();
+  const lead = Math.max(0, Math.min(30, Number($('#ev-lead').value) || 0));
+  if (!name) return toast('이름을 입력해 주세요.', true);
+  if (!/^[a-z0-9_]+$/.test(id)) return toast('영문 이름은 영어 소문자·숫자·_ 만 쓸 수 있어요. 예) chuseok', true);
+  const row = { id, name, lead_days: lead, month_day: null, start_date: null, end_date: null };
+  if ($('input[name=ev-kind]:checked').value === 'range') {
+    const s = $('#ev-start').value, e = $('#ev-end').value || s;
+    if (!s) return toast('시작일을 골라주세요.', true);
+    if (e < s) return toast('종료일이 시작일보다 빨라요.', true);
+    Object.assign(row, { start_date: s, end_date: e });
+  } else {
+    row.month_day = `${$('#ev-month').value}-${$('#ev-day').value}`;
+  }
+  const q = editingEventId ? sb.from('events').update(row).eq('id', editingEventId) : sb.from('events').insert(row);
+  const { error } = await q;
+  if (error) return toast(friendlyError(error), true);
+  toast('저장했어요 👍'); resetEventForm(); await loadAll();
+});
+
+function eventDateText(e) {
+  if (e.month_day) { const [m, d] = e.month_day.split('-').map(Number); return `매년 ${m}월 ${d}일`; }
+  return e.start_date === e.end_date ? koDate(e.start_date) + ` (${e.start_date.slice(0, 4)})`
+    : `${koDate(e.start_date)} ~ ${koDate(e.end_date)} (${e.start_date.slice(0, 4)})`;
+}
+function renderEvents() {
+  const today = ymd(new Date());
+  $('#ev-list').innerHTML = state.events.map((e) => {
+    const past = !e.month_day && e.end_date < today;
+    return `<tr data-id="${esc(e.id)}" style="${past ? 'color:#aaa' : ''}">
+      <td><b>${esc(e.name)}</b>${past ? ' <span class="tag off">지남 · 새 날짜 필요</span>' : ''}</td>
+      <td><code>${esc(e.id)}</code></td><td>${esc(eventDateText(e))}</td><td>${e.lead_days}일 전부터</td>
+      <td style="white-space:nowrap"><button class="btn small" data-act="edit">수정</button>
+        <button class="btn small danger" data-act="delete">삭제</button></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">등록된 명절이 없어요.</td></tr>';
+}
+$('#ev-list').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const e = state.events.find((x) => x.id === b.closest('tr').dataset.id);
+  if (b.dataset.act === 'edit') {
+    editingEventId = e.id;
+    $('#ev-form-title').textContent = `"${e.name}" 수정`;
+    $('#ev-name').value = e.name; $('#ev-id').value = e.id; $('#ev-id').disabled = true;
+    $('#ev-lead').value = e.lead_days;
+    if (e.month_day) {
+      $('input[name=ev-kind][value=yearly]').checked = true;
+      [$('#ev-month').value, $('#ev-day').value] = e.month_day.split('-');
+    } else {
+      $('input[name=ev-kind][value=range]').checked = true;
+      $('#ev-start').value = e.start_date; $('#ev-end').value = e.end_date;
+    }
+    syncEvKind(); $('#ev-cancel').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (b.dataset.act === 'delete') {
+    if (!confirm(`"${e.name}"을(를) 지울까요? 이 태그가 붙은 그림·문구는 남지만 더 이상 명절에 맞춰 추천되지 않아요.`)) return;
+    const { error } = await sb.from('events').delete().eq('id', e.id);
+    if (error) return toast(friendlyError(error), true);
+    toast('지웠어요'); await loadAll();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 미리보기: 앱(lib/services/recommender.dart)과 똑같은 규칙
+// ---------------------------------------------------------------------------
+const WD_TAGS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const seasonOf = (d) => { const m = d.getMonth() + 1; return m >= 3 && m <= 5 ? 'spring' : m <= 8 && m >= 6 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'; };
+function fnv(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function eventRanges(e, d) {
+  if (e.start_date) return [[parseYmd(e.start_date), parseYmd(e.end_date || e.start_date)]];
+  const [m, dd] = e.month_day.split('-').map(Number);
+  return [d.getFullYear(), d.getFullYear() + 1].map((y) => [new Date(y, m - 1, dd), new Date(y, m - 1, dd)]);
+}
+const isActive = (e, d) => eventRanges(e, d).some(([s, t]) => d >= addDays(s, -e.lead_days) && d <= t);
+const isToday = (e, d) => eventRanges(e, d).some(([s, t]) => d >= s && d <= t);
+function copula(w) { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 === 0 ? '예요' : '이에요'; }
+
+function recommend(dayStr) {
+  const today = parseYmd(dayStr);
+  const active = state.events.filter((e) => isActive(e, today));
+  const tiers = [active.map((e) => e.id), [WD_TAGS[today.getDay()]], [seasonOf(today)], ['daily']];
+  const FALLBACK = 99;
+  const tierOf = (x) => {
+    if (x.dates.includes(dayStr)) return 0;
+    if (x.dates.length) return -1;
+    for (let i = 0; i < tiers.length; i++) if (x.tags.some((t) => tiers[i].includes(t))) return i + 1;
+    return FALLBACK;
+  };
+  const seed0 = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+  const rank = (items, salt) => {
+    const seed = seed0 + salt;
+    return items.filter((x) => x.active).map((x) => ({ x, t: tierOf(x), h: fnv(`${x.id}${seed}`) }))
+      .filter((o) => o.t >= 0).sort((a, b) => a.t - b.t || a.h - b.h);
+  };
+  const imgs = rank(state.images, 17);
+  const fitImgs = imgs.filter((o) => o.t !== FALLBACK);
+  const phr = rank(state.phrases, 31);
+  const fitPhr = phr.filter((o) => o.t !== FALLBACK);
+  const e = active[0];
+  return {
+    banner: e ? `${isToday(e, today) ? '오늘은' : '곧'} ${e.name}${copula(e.name)}` : null,
+    images: (fitImgs.length >= 3 ? fitImgs : imgs).map((o) => o.x),
+    phrases: (fitPhr.length >= 4 ? fitPhr : phr).slice(0, 10).map((o) => o.x),
+    season: seasonOf(today),
+  };
+}
+
+function renderPreview() {
+  const day = $('#pv-date').value || ymd(new Date());
+  $('#pv-date').value = day;
+  const r = recommend(day);
+  $('#pv-banner').classList.toggle('hidden', !r.banner);
+  $('#pv-banner').textContent = r.banner || '';
+  const dated = state.images.filter((x) => x.active && x.dates.includes(day)).length;
+  $('#pv-stats').innerHTML = `<span class="stat"><b>${esc(koDate(day))}</b></span>` +
+    `<span class="stat">이 날짜 전용 그림 <b>${dated}</b>장</span>` +
+    `<span class="stat">추천 그림 전체 <b>${r.images.length}</b>장</span>`;
+  const first = r.phrases[0]?.text || '';
+  $('#pv-images').innerHTML = r.images.slice(0, 3).map((x) => `
+    <div><div class="canvas"><img src="${esc(x.src)}" alt=""><div class="txt">${esc(first)}</div></div>
+    <div style="margin-top:6px">${whenBadges(x)}</div></div>`).join('') ||
+    '<p class="muted">이 날 보여줄 그림이 없어요! 날짜 지정 그림을 올리거나 계절 그림을 추가해 주세요.</p>';
+  $('#pv-more').textContent = r.images.length > 3 ? `[다른 그림 보기]를 누르면 나머지 ${r.images.length - 3}장이 3장씩 나와요.` : '';
+  $('#pv-phrases').innerHTML = r.phrases.map((x) => `
+    <div class="p"><div style="flex:1"><div class="text">${esc(x.text)}</div><div style="margin-top:6px">${whenBadges(x)}</div></div></div>`).join('') ||
+    '<p class="muted">이 날 보여줄 문구가 없어요.</p>';
+}
+$('#pv-date').addEventListener('change', renderPreview);
+$('#pv-prev').addEventListener('click', () => { $('#pv-date').value = ymd(addDays(parseYmd($('#pv-date').value), -1)); renderPreview(); });
+$('#pv-next').addEventListener('click', () => { $('#pv-date').value = ymd(addDays(parseYmd($('#pv-date').value), 1)); renderPreview(); });
+
+// ---------------------------------------------------------------------------
+// 탭, 로그인
+// ---------------------------------------------------------------------------
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  ['images', 'phrases', 'events', 'preview'].forEach((t) => $(`#tab-${t}`).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'preview') renderPreview();
+});
+
+function show(view) {
+  ['config', 'login', 'app'].forEach((v) => $(`#view-${v}`).classList.toggle('hidden', v !== view));
+}
+
+const imgPicker = makePicker($('#img-picker'));
+const phrasePicker = makePicker($('#phrase-picker'), { tags: [], dates: [] });
+const pickers = [imgPicker, phrasePicker];
+
+async function onSignedIn() {
+  show('app');
+  const { data: ok, error } = await sb.rpc('is_admin');
+  if (error || !ok) toast('이 계정은 관리자로 등록되지 않았어요. 가이드 3단계를 확인해 주세요.', true);
+  await loadAll();
+}
+
+if (!API_URL || !API_KEY) {
+  show('config');
+} else {
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(API_URL))
+    $('#login-msg').textContent = `주소 형식이 이상해요: ${API_URL}  (https://영문자.supabase.co 형태여야 해요)`;
+  sb = createClient(API_URL, API_KEY);
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#login-msg').textContent = '로그인 중…';
+    const { error } = await sb.auth.signInWithPassword({ email: $('#login-email').value.trim(), password: $('#login-pw').value });
+    $('#login-msg').textContent = error ? friendlyError(error) : '';
+    if (!error) onSignedIn();
+  });
+  $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); show('login'); });
+  const { data } = await sb.auth.getSession();
+  if (data.session) onSignedIn(); else show('login');
+}
+</script>
+</body>
+</html>
